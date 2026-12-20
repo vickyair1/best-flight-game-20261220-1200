@@ -256,9 +256,45 @@ export function drawWarnings(ctx, state, weather, w, h) {
   });
 }
 
+// Keyboard help overlay, toggled with H from anywhere in flight.
+let helpOpen = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (event) => {
+    if (!event.repeat && event.key.toLowerCase() === 'h') helpOpen = !helpOpen;
+  });
+}
+
 export function drawControlsHint(ctx, w, h) {
   text(ctx, 'Mouse/arrows steer · W/S throttle · B cargo · C camera · T sky · G gear · F flaps',
     w / 2, h - 12, 12, 'rgba(230,244,255,0.62)', 'center', 600);
+  text(ctx, helpOpen ? 'H close help' : 'H help', w - 16, h - 12, 12, 'rgba(255,217,138,0.85)', 'right', 700);
+  if (!helpOpen) return;
+  const helpRows = [
+    ['Steer', 'Mouse or arrow keys'],
+    ['Throttle', 'W / S'],
+    ['Cargo drop', 'B'],
+    ['Camera', 'C — chase / cockpit'],
+    ['Sky / time of day', 'T'],
+    ['Landing gear', 'G'],
+    ['Flaps', 'F'],
+    ['Air brake', 'Space'],
+    ['Pause / resume', 'P or Esc'],
+    ['Restart sortie', 'R'],
+    ['Sound on / off', 'M'],
+    ['Difficulty (menu)', 'Q'],
+  ];
+  const helpW = Math.min(500, w * 0.9);
+  const helpH = 92 + helpRows.length * 27;
+  const helpX = w / 2 - helpW / 2;
+  const helpY = Math.max(84, h / 2 - helpH / 2);
+  panel(ctx, helpX, helpY, helpW, helpH, 16);
+  text(ctx, 'KEYBOARD HELP', w / 2, helpY + 40, 22, '#ffffff', 'center', 900);
+  helpRows.forEach(([action, keys], i) => {
+    const rowY = helpY + 76 + i * 27;
+    text(ctx, action, helpX + 36, rowY, 15, 'rgba(220,240,255,0.9)', 'left', 600);
+    text(ctx, keys, helpX + helpW - 36, rowY, 15, '#ffd98a', 'right', 800);
+  });
+  text(ctx, 'Press H to close', w / 2, helpY + helpH - 18, 13, 'rgba(207,233,255,0.85)', 'center', 700);
 }
 
 // Start / pause / finish overlays with the full sortie brief.
